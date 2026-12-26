@@ -1,3 +1,8 @@
+variable "cluster-name" {
+  description = "The name of the cluster"
+  type        = string
+}
+
 variable "cidr-block" {
   description = "The CIDR block for the VPC"
   type        = string
@@ -15,5 +20,45 @@ variable "env" {
 
 variable "igw-name" {
   description = "The name of the internet gateway"
+  type        = string
+}
+
+variable "pub-cidr-block" {
+  description = "The CIDR blocks for the public subnets"
+  type        = list(string)
+}
+
+variable "pub-sub-name" {
+  description = "The name of the public subnets"
+  type        = string
+}
+
+variable "pri-cidr-block" {
+  description = "The CIDR blocks for the private subnets"
+  type        = list(string)
+}
+
+variable "pri-sub-name" {
+  description = "The name of the private subnets"
+  type        = string
+}
+
+variable "public-rt-name" {
+  description = "The name of the public route table"
+  type        = string
+}
+
+variable "eip-name" {
+  description = "The name of the EIP"
+  type        = string
+}
+
+variable "ngw-name" {
+  description = "The name of the NAT gateway"
+  type        = string
+}
+
+variable "private-rt-name" {
+  description = "The name of the private route table"
   type        = string
 }
