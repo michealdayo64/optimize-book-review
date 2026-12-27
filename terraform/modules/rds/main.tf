@@ -38,6 +38,6 @@ resource "aws_db_instance" "epicbook_db" {
   skip_final_snapshot = true
 
   tags = {
-    Name = "${var.project_name}-mysql"
+    Name = "${var.cluster-name}-mysql"
   }
 }

@@ -24,3 +24,8 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "rds_security_group_id" {
+  description = "The security group ID for the RDS instance"
+  type        = string
+}

@@ -29,11 +29,11 @@ resource "aws_security_group" "rds_sg" {
 
   vpc_id = var.cidr-block.id
 
-  ingress {
+  /**ingress {
     from_port   = 3306
     to_port     = 3306
     protocol    = "tcp"
-    cidr_blocks = ["10.0.0.0/8"] // It should be specific IP range
+    security_groups = ["10.0.0.0/8"] // It should be specific IP range
   }
 
   egress {
@@ -41,9 +41,21 @@ resource "aws_security_group" "rds_sg" {
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
-  }
+  }**/
 
   tags = {
     Name = var.rds-sg
   }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "eks_to_rds" {
+  security_group_id = aws_security_group.rds_sg.id
+
+  referenced_security_group_id = var.cluster-name.eks[0].vpc_config[0].cluster_security_group_id
+
+  ip_protocol = "tcp"
+  from_port   = 3306
+  to_port     = 3306
+
+  description = "Allow MySQL from EKS worker nodes"
 }

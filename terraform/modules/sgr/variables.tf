@@ -12,3 +12,8 @@ variable "rds-sg" {
   description = "The name of the RDS security group"
   type        = string
 }
+
+variable "cluster-name" {
+  description = "The name of the cluster"
+  type        = string
+}
