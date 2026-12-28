@@ -55,3 +55,8 @@ variable "ondemand_instance_types" {
   description = "On demand instance type"
   type = string
 }
+
+variable "eks-sg" {
+  description = "The name of the EKS security group"
+  type        = string
+}

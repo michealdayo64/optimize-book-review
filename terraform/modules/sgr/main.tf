@@ -51,7 +51,7 @@ resource "aws_security_group" "rds_sg" {
 resource "aws_vpc_security_group_ingress_rule" "eks_to_rds" {
   security_group_id = aws_security_group.rds_sg.id
 
-  referenced_security_group_id = var.cluster-name.eks[0].vpc_config[0].cluster_security_group_id
+  referenced_security_group_id = var.cluster-name.eks[0].vpc_config[0].security_group_ids[0]
 
   ip_protocol = "tcp"
   from_port   = 3306

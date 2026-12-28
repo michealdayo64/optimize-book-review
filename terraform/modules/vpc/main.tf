@@ -85,7 +85,7 @@ resource "aws_route_table" "public-rt" {
   ]
 }
 
-resource "aws_route_table_association" "name" {
+resource "aws_route_table_association" "public-rt-association" {
   count          = length(var.pub-cidr-block)
   route_table_id = aws_route_table.public-rt.id
   subnet_id      = aws_subnet.public-subnet[count.index].id
