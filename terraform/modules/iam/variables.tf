@@ -14,3 +14,23 @@ variable "is_eks_nodegroup_role_enabled" {
   type        = bool
 }
 
+variable "iam_openid_connect_provider" {
+  description = "The IAM OpenID Connect provider for the EKS cluster"
+  type        = string
+}
+
+variable "aws_region" {
+  description = "The AWS region"
+  type        = string
+}
+
+variable "rds_resource_id" {
+  description = "The resource ID of the RDS instance"
+  type        = string
+}
+
+variable "rds_db_username" {
+  description = "The username for the RDS database"
+  type        = string
+}
+

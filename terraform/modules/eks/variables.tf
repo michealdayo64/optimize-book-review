@@ -60,3 +60,9 @@ variable "eks-sg" {
   description = "The name of the EKS security group"
   type        = string
 }
+
+
+variable "private-subnet" {
+  description = "The private subnet IDs for the EKS cluster"
+  type        = list(string)
+}

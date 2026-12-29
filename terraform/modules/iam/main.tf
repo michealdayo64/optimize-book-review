@@ -70,7 +70,7 @@ resource "aws_iam_role_policy_attachment" "eks-AmazonEBSCSIDriverPolicy" {
   role       = aws_iam_role.eks-nodegroup-role[count.index].name
 }
 
-data "aws_iam_policy_document" "eks_oidc_assume_role_policy" {
+/**data "aws_iam_policy_document" "eks_oidc_assume_role_policy" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     effect  = "Allow"
@@ -86,32 +86,92 @@ data "aws_iam_policy_document" "eks_oidc_assume_role_policy" {
       type        = "Federated"
     }
   }
+}**/
+
+data "aws_iam_policy_document" "rds_assume_role" {
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "sts:AssumeRoleWithWebIdentity"
+    ]
+
+    principals {
+      type = "Federated"
+
+      identifiers = [
+        var.iam_openid_connect_provider.eks_oidc.arn
+      ]
+    }
+
+    condition {
+      test = "StringEquals"
+
+      variable = "${replace(
+        var.iam_openid_connect_provider.eks_oidc.url,
+        "https://",
+        ""
+      )}:aud"
+
+      values = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test = "StringEquals"
+
+      variable = "${replace(
+        var.iam_openid_connect_provider.eks_oidc.url,
+        "https://",
+        ""
+      )}:sub"
+
+      values = [
+        "system:serviceaccount:book-review:backend-sa"
+      ]
+    }
+  }
+}
+
+data "aws_caller_identity" "current" {
+  
 }
 
 # OIDC
-resource "aws_iam_role" "eks_oidc" {
-  assume_role_policy = data.aws_iam_policy_document.eks_oidc_assume_role_policy.json
-  name               = "eks-oidc"
+resource "aws_iam_role" "rds_access_role" {
+  name = "book-review-rds-access-role"
+
+  assume_role_policy = data.aws_iam_policy_document.rds_assume_role.json
+
+  tags = {
+    Name        = "book-review-rds-access-role"
+    Environment = "dev"
+  }
 }
 
-resource "aws_iam_policy" "eks-oidc-policy" {
-  name = "test-policy"
+resource "aws_iam_policy" "rds_connect_policy" {
+  name        = "book-review-rds-connect-policy"
+  description = "Allow EKS backend to authenticate to RDS MySQL"
 
   policy = jsonencode({
-    Statement = [{
-      Action = [
-        "s3:ListAllMyBuckets",
-        "s3:GetBucketLocation",
-        "*"
-      ]
-      Effect   = "Allow"
-      Resource = "*"
-    }]
     Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect = "Allow"
+
+        Action = [
+          "rds-db:connect"
+        ]
+
+        Resource = [
+          "arn:aws:rds-db:${var.aws_region}:${data.aws_caller_identity.current.account_id}:dbuser:${var.rds_resource_id}/${var.rds_db_username}"
+        ]
+      }
+    ]
   })
 }
 
-resource "aws_iam_role_policy_attachment" "eks-oidc-policy-attach" {
-  role       = aws_iam_role.eks_oidc.name
-  policy_arn = aws_iam_policy.eks-oidc-policy.arn
+resource "aws_iam_role_policy_attachment" "rds-connect-policy-attach" {
+  role       = aws_iam_role.rds_access_role.name
+  policy_arn = aws_iam_policy.rds_connect_policy.arn
 }
