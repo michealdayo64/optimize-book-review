@@ -24,6 +24,13 @@ resource "aws_iam_role" "eks-cluster-role" {
   })
 }
 
+# OIDC Provider
+resource "aws_iam_openid_connect_provider" "eks-oidc" {
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = [var.tls_certificate_fingerprint]
+  url             = var.tls_certificate_url
+}
+
 resource "aws_iam_role_policy_attachment" "AmazonEKSClusterPolicy" {
   count      = var.is_eks_role_enabled ? 1 : 0
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
@@ -100,7 +107,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       type = "Federated"
 
       identifiers = [
-        var.iam_openid_connect_provider_arn
+        aws_iam_openid_connect_provider.eks-oidc.arn
       ]
     }
 
@@ -108,7 +115,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       test = "StringEquals"
 
       variable = "${replace(
-        var.iam_openid_connect_provider_url,
+        aws_iam_openid_connect_provider.eks-oidc.url,
         "https://",
         ""
       )}:aud"
@@ -120,7 +127,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       test = "StringEquals"
 
       variable = "${replace(
-        var.iam_openid_connect_provider_url,
+        aws_iam_openid_connect_provider.eks-oidc.url,
         "https://",
         ""
       )}:sub"

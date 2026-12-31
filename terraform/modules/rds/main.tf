@@ -2,7 +2,7 @@ resource "aws_db_subnet_group" "epicbook" {
   name        = "${var.cluster-name}-db-subnet-group"
   description = "DB subnet group for EpicBook RDS"
 
-  subnet_ids = var.pri-cidr-block
+  subnet_ids = var.db-subnet_ids
 
   tags = {
     Name = "${var.cluster-name}-db-subnet-group"
@@ -30,7 +30,7 @@ resource "aws_db_instance" "epicbook_db" {
 
   # Database networking
   db_subnet_group_name   = aws_db_subnet_group.epicbook.name
-  vpc_security_group_ids = [var.rds_security_group_id]
+  vpc_security_group_ids = [var.rds_sg_id]
 
   # Keep database private
   publicly_accessible = false

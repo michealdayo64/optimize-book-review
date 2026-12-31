@@ -18,3 +18,11 @@ output "aws_iam_openid_connect_provider_url" {
   value = aws_iam_openid_connect_provider.eks-oidc.url
 }
 
+output "tls_certificate_fingerprint" {
+  value = data.tls_certificate.eks-certificate.certificates[0].sha1_fingerprint
+}
+
+output "tls_certificate_url" {
+  value = data.tls_certificate.eks-certificate.url
+}
+

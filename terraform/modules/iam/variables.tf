@@ -14,8 +14,13 @@ variable "is_eks_nodegroup_role_enabled" {
   type        = bool
 }
 
-variable "iam_openid_connect_provider" {
-  description = "The IAM OpenID Connect provider for the EKS cluster"
+variable "tls_certificate_fingerprint" {
+  description = "The SHA1 fingerprint of the TLS certificate for the EKS cluster"
+  type        = string
+}
+
+variable "tls_certificate_url" {
+  description = "The URL of the TLS certificate for the EKS cluster"
   type        = string
 }
 
@@ -34,12 +39,3 @@ variable "rds_db_username" {
   type        = string
 }
 
-variable "iam_openid_connect_provider_arn" {
-  description = "The ARN of the IAM OpenID Connect provider"
-  type        = string
-}
-
-variable "iam_openid_connect_provider_url" {
-  description = "The URL of the IAM OpenID Connect provider"
-  type        = string
-}

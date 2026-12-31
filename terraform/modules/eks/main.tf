@@ -1,16 +1,16 @@
 resource "aws_eks_cluster" "eks" {
 
-  count    = var.is-eks-cluster-enabled == true ? 1 : 0
+  count    = var.is_eks_cluster_enabled == true ? 1 : 0
   name     = var.cluster-name
   #role_arn = aws_iam_role.eks-cluster-role[count.index].arn
-  role_arn = var.eks_iam_cluster_role
-  version  = var.cluster-version
+  role_arn = var.eks_iam_cluster_role_arn
+  
 
   vpc_config {
-    subnet_ids              = [var.private-subnet[0], var.private-subnet[1], var.private-subnet[2]]
+    subnet_ids              = [var.private_subnet_ids[0], var.private_subnet_ids[1], var.private_subnet_ids[2]]
     endpoint_private_access = var.endpoint-private-access
     endpoint_public_access  = var.endpoint-public-access
-    security_group_ids      = [var.eks-sg.eks-cluster-sg.id]
+    security_group_ids      = [var.eks_cluster_sg_id]
   }
 
 
@@ -29,12 +29,6 @@ data "tls_certificate" "eks-certificate" {
   url = aws_eks_cluster.eks[0].identity[0].oidc[0].issuer
 }
 
-# OIDC Provider
-resource "aws_iam_openid_connect_provider" "eks-oidc" {
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.eks-certificate.certificates[0].sha1_fingerprint]
-  url             = data.tls_certificate.eks-certificate.url
-}
 
 # AddOns for EKS Cluster
 resource "aws_eks_addon" "eks-addons" {

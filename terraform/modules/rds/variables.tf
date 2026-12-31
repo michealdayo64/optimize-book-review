@@ -25,7 +25,12 @@ variable "db_password" {
   sensitive   = true
 }
 
-variable "rds_security_group_id" {
+variable "rds_sg_id" {
   description = "The security group ID for the RDS instance"
   type        = string
+}
+
+variable "db-subnet_ids" {
+  description = "The subnet IDs for the RDS instance"
+  type        = list(string)
 }

@@ -33,9 +33,9 @@ data "aws_availability_zones" "available" {
 }
 
 resource "aws_subnet" "public-subnet" {
-  count                   = length(var.pub-cidr-block)
+  count                   = length(var.public-cidr-block)
   vpc_id                  = aws_vpc.vpc.id
-  cidr_block              = var.pub-cidr-block[count.index]
+  cidr_block              = var.public-cidr-block[count.index]
   availability_zone       = aws_availability_zones.available.names[count.index]
   map_public_ip_on_launch = true
 
@@ -51,14 +51,32 @@ resource "aws_subnet" "public-subnet" {
 }
 
 resource "aws_subnet" "private-subnet" {
-  count                   = length(var.pri-cidr-block)
+  count                   = length(var.private-cidr-block)
   vpc_id                  = aws_vpc.vpc.id
-  cidr_block              = var.pri-cidr-block[count.index]
+  cidr_block              = var.private-cidr-block[count.index]
   availability_zone       = aws_availability_zones.available.names[count.index]
   map_public_ip_on_launch = false
 
   tags = {
     Name                                          = "${var.pri-sub-name}-${count.index + 1}"
+    Env                                           = var.env
+    "kubernetes.io/cluster/${local.cluster-name}" = "owned"
+    "kubernetes.io/role/internal-elb"             = "1"
+  }
+
+  depends_on = [aws_vpc.vpc,
+  ]
+}
+
+resource "aws_subnet" "db-subnet" {
+  count                   = length(var.db-subnet-cidr-block)
+  vpc_id                  = aws_vpc.vpc.id
+  cidr_block              = var.db-subnet-cidr-block[count.index]
+  availability_zone       = aws_availability_zones.available.names[count.index]
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name                                          = "${var.db-sub-name}-${count.index + 1}"
     Env                                           = var.env
     "kubernetes.io/cluster/${local.cluster-name}" = "owned"
     "kubernetes.io/role/internal-elb"             = "1"
@@ -86,7 +104,7 @@ resource "aws_route_table" "public-rt" {
 }
 
 resource "aws_route_table_association" "public-rt-association" {
-  count          = length(var.pub-cidr-block)
+  count          = length(var.public-cidr-block)
   route_table_id = aws_route_table.public-rt.id
   subnet_id      = aws_subnet.public-subnet[count.index].id
 
@@ -138,11 +156,33 @@ resource "aws_route_table" "private-rt" {
 }
 
 resource "aws_route_table_association" "private-rt-association" {
-  count          = length(var.pri-cidr-block)
+  count          = length(var.private-cidr-block)
   route_table_id = aws_route_table.private-rt.id
   subnet_id      = aws_subnet.private-subnet[count.index].id
 
   depends_on = [aws_vpc.vpc,
     aws_subnet.private-subnet
+  ]
+}
+
+resource "aws_route_table" "db-rt" {
+  vpc_id = aws_vpc.vpc.id
+
+  tags = {
+    Name = var.db-rt-name
+    env  = var.env
+  }
+
+  depends_on = [aws_vpc.vpc,
+  ]
+}
+
+resource "aws_route_table_association" "db-rt-association" {
+  count          = length(var.db-subnet-cidr-block)
+  route_table_id = aws_route_table.db-rt.id
+  subnet_id      = aws_subnet.db-subnet[count.index].id
+
+  depends_on = [aws_vpc.vpc,
+    aws_subnet.db-subnet
   ]
 }

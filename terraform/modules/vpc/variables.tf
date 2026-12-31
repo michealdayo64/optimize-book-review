@@ -23,7 +23,7 @@ variable "igw-name" {
   type        = string
 }
 
-variable "pub-cidr-block" {
+variable "public-cidr-block" {
   description = "The CIDR blocks for the public subnets"
   type        = list(string)
 }
@@ -33,7 +33,7 @@ variable "pub-sub-name" {
   type        = string
 }
 
-variable "pri-cidr-block" {
+variable "private-cidr-block" {
   description = "The CIDR blocks for the private subnets"
   type        = list(string)
 }
@@ -60,5 +60,21 @@ variable "ngw-name" {
 
 variable "private-rt-name" {
   description = "The name of the private route table"
+  type        = string
+}
+
+variable "db-subnet-cidr-block" {
+  description = "The CIDR blocks for the database subnets"
+  type        = list(string)
+  
+}
+
+variable "db-sub-name" {
+  description = "The name of the database subnets"
+  type        = string
+}
+
+variable "db-rt-name" {
+  description = "The name of the database route table"
   type        = string
 }
