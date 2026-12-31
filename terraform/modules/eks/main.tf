@@ -2,7 +2,8 @@ resource "aws_eks_cluster" "eks" {
 
   count    = var.is-eks-cluster-enabled == true ? 1 : 0
   name     = var.cluster-name
-  role_arn = aws_iam_role.eks-cluster-role[count.index].arn
+  #role_arn = aws_iam_role.eks-cluster-role[count.index].arn
+  role_arn = var.eks_iam_cluster_role
   version  = var.cluster-version
 
   vpc_config {

@@ -100,7 +100,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       type = "Federated"
 
       identifiers = [
-        var.iam_openid_connect_provider.eks_oidc.arn
+        var.iam_openid_connect_provider_arn
       ]
     }
 
@@ -108,7 +108,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       test = "StringEquals"
 
       variable = "${replace(
-        var.iam_openid_connect_provider.eks_oidc.url,
+        var.iam_openid_connect_provider_url,
         "https://",
         ""
       )}:aud"
@@ -120,7 +120,7 @@ data "aws_iam_policy_document" "rds_assume_role" {
       test = "StringEquals"
 
       variable = "${replace(
-        var.iam_openid_connect_provider.eks_oidc.url,
+        var.iam_openid_connect_provider_url,
         "https://",
         ""
       )}:sub"

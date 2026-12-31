@@ -66,3 +66,13 @@ variable "private-subnet" {
   description = "The private subnet IDs for the EKS cluster"
   type        = list(string)
 }
+
+variable "eks_iam_cluster_role" {
+  description = "The EKS Iam Role"
+  type = string
+}
+
+variable "aws_region" {
+  description = "The AWS region"
+  type        = string
+}

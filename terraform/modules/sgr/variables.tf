@@ -3,7 +3,7 @@ variable "eks-sg" {
   type        = string
 }
 
-variable "cidr-block" {
+variable "cidr-block_id" {
   description = "The CIDR block for the VPC"
   type        = string
 }
